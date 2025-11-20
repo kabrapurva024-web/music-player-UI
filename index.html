@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MyMusic Player</title>
+
+<style>
+:root {--spotify-green:#1db954;--spotify-dark:#121212;--bg-dark:#191414;--text-light:#ffffff;--text-muted:#a7a7a7;}
+body {font-family:Arial, sans-serif;background:linear-gradient(135deg,var(--spotify-dark),#333);color:var(--text-light);margin:0;display:flex;flex-direction:column;min-height:100vh;overflow:hidden;}
+header {background:rgba(0,0,0,0.9);padding:1rem 2rem;display:flex;justify-content:space-between;align-items:center;box-shadow:0 4px 12px rgba(0,0,0,0.5);position:sticky;top:0;z-index:10;}
+header h1 {color:var(--spotify-green);font-weight:800;font-size:1.4rem;margin:0;}
+main {display:flex;flex:1;flex-direction:column;}
+.playlist {width:100%;background:rgba(0,0,0,0.7);overflow-y:auto;padding:1rem;border-bottom:1px solid #333;height:100vh;}
+.song {display:flex;align-items:center;padding:0.7rem;margin-bottom:0.5rem;cursor:pointer;border-radius:0.5rem;transition:0.3s;}
+.song:hover {background:rgba(255,255,255,0.1);}
+.song.active {background:var(--spotify-green);color:var(--bg-dark);}
+.song img {width:3rem;height:3rem;border-radius:0.5rem;margin-right:1rem;}
+.song-info strong {display:block;font-size:0.9rem;}
+.song-info span {font-size:0.75rem;color:var(--text-muted);}
+.player-section {flex:1;display:flex;justify-content:center;align-items:center;padding:1.5rem;}
+.player {background:rgba(255,255,255,0.1);padding:2rem;border-radius:1rem;text-align:center;width:100%;max-width:300px;}
+.player img {width:100%;border-radius:1rem;aspect-ratio:1 / 1;}
+h2 {margin-top:1rem;font-size:1.3rem;}
+input[type="range"] {width:100%;margin-top:1rem;}
+.controls {display:flex;justify-content:space-around;align-items:center;margin-top:1.5rem;}
+.controls button {background:rgba(255,255,255,0.1);border:none;color:white;border-radius:50%;width:3rem;height:3rem;font-size:1.25rem;cursor:pointer;}
+#play {background:var(--spotify-green);color:var(--spotify-dark);width:4rem;height:4rem;font-size:2rem;}
+footer {text-align:center;padding:0.75rem;font-size:0.8rem;background:rgba(0,0,0,0.9);color:var(--text-muted);}
+.rotate {animation:spin 6s linear infinite;}
+@keyframes spin {from{transform:rotate(0deg);}to{transform:rotate(360deg);}}
+@media(min-width:768px){main{flex-direction:row;}.playlist{width:250px;border-right:1px solid #333;border-bottom:none;}}
+</style>
+</head>
+<body>
+
+<header><h1>Rythmics 🎧</h1></header>
+
+<main>
+<aside id="playlist" class="playlist"></aside>
+
+<section class="player-section">
+<div class="player">
+<img id="cover" src="">
+<h2 id="title">Song Title</h2>
+<p id="artist">Artist</p>
+<audio id="audio"></audio>
+<input type="range" id="progress" value="0">
+<div class="controls">
+<button id="prev">⏮</button>
+<button id="play">▶</button>
+<button id="next">⏭</button>
+</div>
+</div>
+</section>
+</main>
+
+<footer>© 2025 MyMusic Player</footer>
+
+<script>
+const songs=[
+{title:"Acoustic Breeze",artist:"Bensound",src:"https://www.bensound.com/bensound-music/bensound-acousticbreeze.mp3",cover:"https://placehold.co/400x400/1DB954/000?text=Acoustic+Breeze"},
+{title:"Sunny",artist:"Bensound",src:"https://www.bensound.com/bensound-music/bensound-sunny.mp3",cover:"https://placehold.co/400x400/FFD700/000?text=Sunny"},
+{title:"Creative Minds",artist:"Bensound",src:"https://www.bensound.com/bensound-music/bensound-creativeminds.mp3",cover:"https://placehold.co/400x400/00BFFF/fff?text=Creative+Minds"},
+{title:"Energy",artist:"Bensound",src:"https://www.bensound.com/bensound-music/bensound-energy.mp3",cover:"https://placehold.co/400x400/FF4500/fff?text=Energy"},
+{title:"Buddy",artist:"Bensound",src:"https://www.bensound.com/bensound-music/bensound-buddy.mp3",cover:"https://placehold.co/400x400/FF69B4/000?text=Buddy"},
+{title:"Ukulele",artist:"Bensound",src:"https://www.bensound.com/bensound-music/bensound-ukulele.mp3",cover:"https://placehold.co/400x400/40E0D0/000?text=Ukulele"},
+{title:"Going Higher",artist:"Bensound",src:"https://www.bensound.com/bensound-music/bensound-goinghigher.mp3",cover:"https://placehold.co/400x400/8A2BE2/fff?text=Going+Higher"},
+{title:"Once Again",artist:"Bensound",src:"https://www.bensound.com/bensound-music/bensound-onceagain.mp3",cover:"https://placehold.co/400x400/32CD32/000?text=Once+Again"},
+{title:"Jazzy Frenchy",artist:"Bensound",src:"https://www.bensound.com/bensound-music/bensound-jazzyfrenchy.mp3",cover:"https://placehold.co/400x400/F08080/000?text=Jazzy"},
+{title:"Little Idea",artist:"Bensound",src:"https://www.bensound.com/bensound-music/bensound-littleidea.mp3",cover:"https://placehold.co/400x400/9370DB/fff?text=Little+Idea"},
+{title:"Memories",artist:"Bensound",src:"https://www.bensound.com/bensound-music/bensound-memories.mp3",cover:"https://placehold.co/400x400/F4A460/000?text=Memories"},
+{title:"Love",artist:"Bensound",src:"https://www.bensound.com/bensound-music/bensound-love.mp3",cover:"https://placehold.co/400x400/FFB6C1/000?text=Love"},
+{title:"Tomorrow",artist:"Bensound",src:"https://www.bensound.com/bensound-music/bensound-tomorrow.mp3",cover:"https://placehold.co/400x400/ADD8E6/000?text=Tomorrow"},
+{title:"Dreams",artist:"Bensound",src:"https://www.bensound.com/bensound-music/bensound-dreams.mp3",cover:"https://placehold.co/400x400/00CED1/000?text=Dreams"},
+{title:"Better Days",artist:"Bensound",src:"https://www.bensound.com/bensound-music/bensound-betterdays.mp3",cover:"https://placehold.co/400x400/FFA500/000?text=Better+Days"},
+{title:"Holiday",artist:"Bensound",src:"https://www.bensound.com/bensound-music/bensound-holiday.mp3",cover:"https://placehold.co/400x400/7FFF00/000?text=Holiday"},
+{title:"Inspiring Ambient",artist:"lesfm",src:"https://cdn.pixabay.com/download/audio/2021/10/18/audio_2fc70e3e4f.mp3?filename=inspiring-cinematic-ambient-116199.mp3",cover:"https://placehold.co/400x400/1E90FF/000?text=Ambient"},
+{title:"Epic Background",artist:"Alex-Productions",src:"https://cdn.pixabay.com/download/audio/2022/03/10/audio_5c579a57ff.mp3?filename=epic-cinematic-109084.mp3",cover:"https://placehold.co/400x400/8B0000/fff?text=Epic"},
+{title:"LoFi Study",artist:"FASSounds",src:"https://cdn.pixabay.com/download/audio/2022/11/23/audio_685e9c7079.mp3?filename=lofi-study-112191.mp3",cover:"https://placehold.co/400x400/4B0082/fff?text=Lofi"},
+{title:"Chill Abstract",artist:"Keys of Moon",src:"https://cdn.pixabay.com/download/audio/2021/09/16/audio_55d2811e5b.mp3?filename=ambient-beauty-10713.mp3",cover:"https://placehold.co/400x400/000080/fff?text=Chill"}
+];
+
+let songIndex=0;
+const audio=document.getElementById("audio"),playBtn=document.getElementById("play"),prevBtn=document.getElementById("prev"),nextBtn=document.getElementById("next"),progress=document.getElementById("progress"),title=document.getElementById("title"),artist=document.getElementById("artist"),cover=document.getElementById("cover"),playlist=document.getElementById("playlist");
+
+function loadSong(s){title.textContent=s.title;artist.textContent=s.artist;cover.src=s.cover;audio.src=s.src;}
+function playSong(){audio.play();playBtn.textContent="⏸";cover.classList.add("rotate");}
+function pauseSong(){audio.pause();playBtn.textContent="▶";cover.classList.remove("rotate");}
+function prevSong(){songIndex=(songIndex-1+songs.length)%songs.length;loadSong(songs[songIndex]);playSong();highlight();}
+function nextSong(){songIndex=(songIndex+1)%songs.length;loadSong(songs[songIndex]);playSong();highlight();}
+playBtn.onclick=()=>audio.paused?playSong():pauseSong();
+prevBtn.onclick=prevSong;nextBtn.onclick=nextSong;
+audio.ontimeupdate=()=>progress.value=(audio.currentTime/audio.duration)*100||0;
+progress.oninput=()=>audio.currentTime=(progress.value/100)*audio.duration;
+audio.onended=nextSong;
+
+function render(){
+    songs.forEach((s,i)=>{
+        const d=document.createElement("div");
+        d.className="song";
+        // *** CORRECTED LINE: Used backticks (`) for the template literal. ***
+        d.innerHTML=`
+            <img src="${s.cover}">
+            <div class="song-info">
+                <strong>${s.title}</strong>
+                <span>${s.artist}</span>
+            </div>
+        `;
+        d.onclick=()=>{songIndex=i;loadSong(s);playSong();highlight();};
+        playlist.appendChild(d);
+    });
+}
+function highlight(){document.querySelectorAll(".song").forEach((e,i)=>{e.classList.toggle("active",i===songIndex);});}
+
+loadSong(songs[songIndex]);render();highlight();
+</script>
+
+</body>
+</html>
